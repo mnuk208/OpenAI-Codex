@@ -571,6 +571,12 @@ midturn_approval_mode_enabled = false
 midturn_approval_mode_enabled = true
 ```
 
+Per‑run CLI override:
+
+```
+codex -c tui.midturn_approval_mode_enabled=true
+```
+
 ## Config reference
 
 | Key | Type / Values | Notes |

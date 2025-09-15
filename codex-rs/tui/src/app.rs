@@ -60,6 +60,7 @@ pub(crate) struct App {
 
     // Esc-backtracking state grouped
     pub(crate) backtrack: crate::app_backtrack::BacktrackState,
+    pub(crate) midturn_approval_mode_enabled: bool,
 }
 
 impl App {
@@ -141,6 +142,7 @@ impl App {
             has_emitted_history_lines: false,
             commit_anim_running: Arc::new(AtomicBool::new(false)),
             backtrack: BacktrackState::default(),
+            midturn_approval_mode_enabled,
         };
 
         let tui_events = tui.event_stream();
