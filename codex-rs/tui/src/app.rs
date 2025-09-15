@@ -59,6 +59,7 @@ pub(crate) struct App {
 
     // Esc-backtracking state grouped
     pub(crate) backtrack: crate::app_backtrack::BacktrackState,
+    pub(crate) midturn_approval_mode_enabled: bool,
 }
 
 impl App {
@@ -70,6 +71,7 @@ impl App {
         initial_prompt: Option<String>,
         initial_images: Vec<PathBuf>,
         resume_selection: ResumeSelection,
+        midturn_approval_mode_enabled: bool,
     ) -> Result<TokenUsage> {
         use tokio_stream::StreamExt;
         let (app_event_tx, mut app_event_rx) = unbounded_channel();
@@ -89,6 +91,7 @@ impl App {
                     initial_images: initial_images.clone(),
                     enhanced_keys_supported,
                     auth_manager: auth_manager.clone(),
+                    midturn_approval_mode_enabled,
                 };
                 ChatWidget::new(init, conversation_manager.clone())
             }
@@ -111,6 +114,7 @@ impl App {
                     initial_images: initial_images.clone(),
                     enhanced_keys_supported,
                     auth_manager: auth_manager.clone(),
+                    midturn_approval_mode_enabled,
                 };
                 ChatWidget::new_from_existing(
                     init,
@@ -137,6 +141,7 @@ impl App {
             has_emitted_history_lines: false,
             commit_anim_running: Arc::new(AtomicBool::new(false)),
             backtrack: BacktrackState::default(),
+            midturn_approval_mode_enabled,
         };
 
         let tui_events = tui.event_stream();
@@ -209,6 +214,7 @@ impl App {
                     initial_images: Vec::new(),
                     enhanced_keys_supported: self.enhanced_keys_supported,
                     auth_manager: self.auth_manager.clone(),
+                    midturn_approval_mode_enabled: false,
                 };
                 self.chat_widget = ChatWidget::new(init, self.server.clone());
                 tui.frame_requester().schedule_frame();

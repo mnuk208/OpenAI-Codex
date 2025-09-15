@@ -105,6 +105,7 @@ pub(crate) struct ChatWidgetInit {
     pub(crate) initial_images: Vec<PathBuf>,
     pub(crate) enhanced_keys_supported: bool,
     pub(crate) auth_manager: Arc<AuthManager>,
+    pub(crate) midturn_approval_mode_enabled: bool,
 }
 
 pub(crate) struct ChatWidget {
@@ -136,6 +137,8 @@ pub(crate) struct ChatWidget {
     suppress_session_configured_redraw: bool,
     // User messages queued while a turn is in progress
     queued_user_messages: VecDeque<UserMessage>,
+    // If true, insert a mode change banner after the current turn completes.
+    mode_change_banner_pending: bool,
 }
 
 struct UserMessage {
@@ -316,6 +319,26 @@ impl ChatWidget {
         }
 
         self.request_redraw();
+
+        // Insert a post‑turn banner if the approval/sandbox mode changed during this turn.
+        if self.mode_change_banner_pending {
+            let approval = self.config.approval_policy.to_string();
+            // Summarize sandbox in a compact, user‑visible form
+            use codex_core::protocol::SandboxPolicy::*;
+            let sandbox_label = match &self.config.sandbox_policy {
+                ReadOnly => "read-only".to_string(),
+                DangerFullAccess => "danger-full-access".to_string(),
+                WorkspaceWrite { .. } => "workspace-write".to_string(),
+            };
+            let msg = format!(
+                "Approval mode was updated during this turn. Current: approval={approval}, sandbox={sandbox_label}."
+            );
+            self.add_to_history(history_cell::new_info_event(
+                msg,
+                Some("Use /status to view current settings".to_string()),
+            ));
+            self.mode_change_banner_pending = false;
+        }
     }
 
     fn on_plan_update(&mut self, update: codex_core::plan_tool::UpdatePlanArgs) {
@@ -650,6 +673,7 @@ impl ChatWidget {
             initial_images,
             enhanced_keys_supported,
             auth_manager,
+            midturn_approval_mode_enabled,
         } = common;
         let mut rng = rand::rng();
         let placeholder = EXAMPLE_PROMPTS[rng.random_range(0..EXAMPLE_PROMPTS.len())].to_string();
@@ -666,6 +690,7 @@ impl ChatWidget {
                 enhanced_keys_supported,
                 placeholder_text: placeholder,
                 disable_paste_burst: config.disable_paste_burst,
+                midturn_approval_mode_enabled,
             }),
             active_exec_cell: None,
             config: config.clone(),
@@ -686,6 +711,7 @@ impl ChatWidget {
             queued_user_messages: VecDeque::new(),
             show_welcome_banner: true,
             suppress_session_configured_redraw: false,
+            mode_change_banner_pending: false,
         }
     }
 
@@ -703,6 +729,7 @@ impl ChatWidget {
             initial_images,
             enhanced_keys_supported,
             auth_manager,
+            midturn_approval_mode_enabled,
         } = common;
         let mut rng = rand::rng();
         let placeholder = EXAMPLE_PROMPTS[rng.random_range(0..EXAMPLE_PROMPTS.len())].to_string();
@@ -721,6 +748,7 @@ impl ChatWidget {
                 enhanced_keys_supported,
                 placeholder_text: placeholder,
                 disable_paste_burst: config.disable_paste_burst,
+                midturn_approval_mode_enabled,
             }),
             active_exec_cell: None,
             config: config.clone(),
@@ -741,6 +769,7 @@ impl ChatWidget {
             queued_user_messages: VecDeque::new(),
             show_welcome_banner: true,
             suppress_session_configured_redraw: true,
+            mode_change_banner_pending: false,
         }
     }
 
@@ -1293,11 +1322,15 @@ impl ChatWidget {
     /// Set the approval policy in the widget's config copy.
     pub(crate) fn set_approval_policy(&mut self, policy: AskForApproval) {
         self.config.approval_policy = policy;
+        // Mark to show a post‑turn banner reflecting the new mode.
+        self.mode_change_banner_pending = true;
     }
 
     /// Set the sandbox policy in the widget's config copy.
     pub(crate) fn set_sandbox_policy(&mut self, policy: SandboxPolicy) {
         self.config.sandbox_policy = policy;
+        // Mark to show a post‑turn banner reflecting the new mode.
+        self.mode_change_banner_pending = true;
     }
 
     /// Set the reasoning effort in the widget's config copy.

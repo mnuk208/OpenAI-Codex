@@ -576,7 +576,23 @@ Options that are specific to the TUI.
 
 ```toml
 [tui]
-# More to come here
+# Enable 'c' hotkey to change approval/sandbox mode from within approval prompts.
+# When enabled, you can press 'c' while an approval prompt is visible to open
+# the presets selector (Read Only / Auto / Full Access). Selecting a preset
+# applies both approval policy and sandbox mode, in harmony with /approvals.
+# Changes take effect after the current prompt if one is in progress.
+midturn_approval_mode_enabled = false
+
+# You can also set this per‑profile:
+
+[profiles.gpt5.tui]
+midturn_approval_mode_enabled = true
+```
+
+Per‑run CLI override:
+
+```
+codex -c tui.midturn_approval_mode_enabled=true
 ```
 
 ## Config reference
@@ -616,7 +632,8 @@ Options that are specific to the TUI.
 | `history.persistence` | `save-all` \| `none` | History file persistence (default: `save-all`). |
 | `history.max_bytes` | number | Currently ignored (not enforced). |
 | `file_opener` | `vscode` \| `vscode-insiders` \| `windsurf` \| `cursor` \| `none` | URI scheme for clickable citations (default: `vscode`). |
-| `tui` | table | TUI‑specific options (reserved). |
+| `tui` | table | TUI‑specific options. |
+| `tui.midturn_approval_mode_enabled` | boolean | Enable 'c' hotkey to change approval/sandbox mode inside approval prompts (default: false). |
 | `hide_agent_reasoning` | boolean | Hide model reasoning events. |
 | `show_raw_agent_reasoning` | boolean | Show raw reasoning (when available). |
 | `model_reasoning_effort` | `minimal` \| `low` \| `medium` \| `high` | Responses API reasoning effort. |
