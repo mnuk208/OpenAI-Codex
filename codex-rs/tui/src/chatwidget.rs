@@ -701,7 +701,6 @@ impl ChatWidget {
             show_welcome_banner: true,
             suppress_session_configured_redraw: false,
             pending_notification: None,
-        }
         };
 
         // Update repository information for status display asynchronously
@@ -762,7 +761,6 @@ impl ChatWidget {
             show_welcome_banner: true,
             suppress_session_configured_redraw: true,
             pending_notification: None,
-        }
         };
 
         // Update repository information for status display asynchronously
